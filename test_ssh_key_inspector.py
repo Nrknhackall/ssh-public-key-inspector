@@ -37,6 +37,14 @@ class SSHKeyInspectorTests(unittest.TestCase):
         self.assertEqual(len(records), 2)
         self.assertTrue(any("duplicate public key" in item for item in errors))
 
+    def test_unicode_separators_in_comments_do_not_start_new_records(self):
+        separators = ("\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+        for separator in separators:
+            with self.subTest(separator=repr(separator)):
+                records, errors = inspect(public_key() + separator + "comment continuation\n")
+                self.assertEqual(len(records), 1)
+                self.assertEqual(errors, [])
+
     def test_cli_json_and_missing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "authorized_keys"

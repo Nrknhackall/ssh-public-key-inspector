@@ -45,7 +45,12 @@ def inspect(text: str) -> tuple[list[dict[str, str]], list[str]]:
     records: list[dict[str, str]] = []
     errors: list[str] = []
     seen: dict[str, int] = {}
-    for line_no, line in enumerate(text.splitlines(), 1):
+    # OpenSSH records are separated by LF. Unicode separators can appear in the
+    # ignored comment field and must not be mistaken for another key record.
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    for line_no, line in enumerate(lines, 1):
         result = parse_line(line, line_no)
         if result is None:
             continue
